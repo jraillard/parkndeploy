@@ -23,7 +23,7 @@ This course covers continuous integration and continuous deployment (CI/CD) pipe
 
 ### Knowledges
 
-- **[Appreciated]** Basic repository management (commits, push, merge-request) 
+- **[Appreciated]** Basic repository management (commits, push, pull requests) 
 - **[Optional]** Basic understanding of APIs
 - **[Optional]** Basic understanding of SPAs
 
