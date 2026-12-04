@@ -24,6 +24,8 @@ Of course Static Web App could be linked to multiple backend with differents [ty
 
 In order to link our Azure App Service instance, we'll need the **Standard** sku (which is not free :smirk:).
 
+:moneybag: This sku consumes your Azure credits. The cost is small for this workshop, but don't forget to clean up your subscription at the end.
+
 > **Notes** : Some [constraints](https://learn.microsoft.com/azure/static-web-apps/apis-overview#constraints) have to be keep in mind : 
 > - need to have a `/api` basePath on your API, that's why it's mentionned in the [backend readme file](../backend/README.md).
 > - backend will, by default, no longer be accessible elsewhere than our Static Web App

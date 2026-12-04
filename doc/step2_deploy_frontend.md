@@ -87,9 +87,7 @@ We first need to add our new bicep parameter : **swaLocation**.
 
 As we did with **location**, we gonna create a `AZURE_SWA_REGION` GitHub repository secret.
 
-Its value could be one of those : centralus, eastasia, eastus, eastus2, westeurope.
-
-:bulb: Take a consistent location with your resource group. :eyes:
+Use `westeurope` for this workshop. Static Web Apps is only available in a limited set of regions.
 
 Then you just have to adjust our `bicep_deploy` step to use it : 
 

@@ -18,9 +18,9 @@ Every suggested improvements will be followed with clue(s) to achieve it.
 
 :bulb: You can restrict the tag to follow the semantic versionning : `MAJOR.MINOR.PATCH` , where MAJOR, MINOR and PATCH are a digit from 0 to 9.
 
-:star::star: Create a CI Pipeline specific for Merge Requests
+:star::star: Create a CI Pipeline specific for Pull Requests
 
-&rarr; The pipeline should **only** be triggered when a merge request is created 
+&rarr; The pipeline should **only** be triggered when a pull request is created
 
 &rarr; The pipeline would (in parallel or sequentially) : 
 - For Frontend app :
@@ -32,7 +32,7 @@ Every suggested improvements will be followed with clue(s) to achieve it.
 - For Backend app :
   - [build the dotnet app in release mode](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-build)
 
-&rarr; This aim to have a minimal check (the solution compiles) when someone is making a merge request on your repository before reviewing the code and merge it :wink:
+&rarr; This aim to have a minimal check (the solution compiles) when someone is making a pull request on your repository before reviewing the code and merge it :wink:
 
 :star::star: Create the CI Pipeline for releases and connect it to our CD Pipeline
 

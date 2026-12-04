@@ -40,6 +40,8 @@ Continuous Integration, or `CI`, is a process that allow developers to gather al
 
 You'll likely hear about ***CI pipelines*** as it could be schematized as a pipe starting with an event (Pull Request, git tag, deployment button, etc.), passing through integration steps : check for the application to still be buildable, running automated tests (unit, integration, security), code formating and ending with one or more packages.
 
+> :bulb: In this workshop, we talk about **Pull Requests (PR)** as it is the GitHub name. Other platforms, such as GitLab, call them **Merge Requests (MR)**.
+
 Packages can be of different shapes : zip files, images, docker images, vm images and should be made in order to be directly (or simply) deployable without any modifications. In that way, CI pipelines are usually followed by `CD pipelines` (Continuous Deploymoyent pipelines).
 
 Platform that are hosting your code usually offer a way of writing CI/CD pipelines :

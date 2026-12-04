@@ -8,6 +8,6 @@ The following ressources might fit your needs as they cover all the DevOps conce
 
 &rarr; A comprehensive YouTube playlist created by John Savill, an australian Microsoft MVP. This masterclass covers a wide range of topics related to DevOps, cloud computing, and Microsoft technologies. John Savill has also created numerous playlists for almost every Microsoft certification, making his content a valuable resource for both beginners and advanced learners.
 
-:book: [Designing and Implementing Microsoft DevOps Solutions course](https://learn.microsoft.com/credentials/certifications/exams/az-400/) 
+:book: [Designing and Implementing Microsoft DevOps Solutions course](https://learn.microsoft.com/training/courses/az-400t00)
 
 &rarr; This course, available on Microsoft Learn, is designed to help you prepare for the AZ-400 certification exam. It includes a mix of hands-on labs and written materials that cover various DevOps practices and tools. By completing this course, you will gain the knowledge and skills needed to become a certified DevOps Engineer Expert.
