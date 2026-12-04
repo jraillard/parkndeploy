@@ -97,7 +97,7 @@ param location string
 param project string
 param identifier string
 
-resource plan 'Microsoft.Web/serverfarms@2022-09-01' = {
+resource plan 'Microsoft.Web/serverfarms@2025-03-01' = {
   name: '${project}-plan-${identifier}'
   location: location
   
@@ -134,7 +134,7 @@ param identifier string
 // App Service Plan identifier that will host our App Service
 param planId string
 
-resource app 'Microsoft.Web/sites@2022-03-01' = {
+resource app 'Microsoft.Web/sites@2025-03-01' = {
   name: '${project}-app-${identifier}'
   location: location
 
@@ -143,7 +143,7 @@ resource app 'Microsoft.Web/sites@2022-03-01' = {
     reserved: true
 
     siteConfig: {
-      linuxFxVersion: 'DOTNETCORE|9.0' // Specify to setup the .NET Core 9.0 runtime (used by our backend API) on the Linux machine under the hood
+      linuxFxVersion: 'DOTNETCORE|10.0' // Specify to setup the .NET 10.0 runtime (used by our backend API) on the Linux machine under the hood
     }
   }
 }
@@ -173,10 +173,10 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Login to Azure 
-      uses: azure/login@v2
+      uses: azure/login@v3
       with:
         client-id: ${{ secrets.AZURE_CLIENT_ID }}
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -303,7 +303,7 @@ Let's come back to our CD pipeline now. :eyes:
 
 Before running our workflow we have two last things to add.
 
-If you understood well, when we connect to Azure through the `azure/login@v2` action, a federated credential is fetched.
+If you understood well, when we connect to Azure through the `azure/login@v3` action, a federated credential is fetched.
 
 This one should be used when provisioning resources (whether using bicep, az cli, terraform and so on).
 
@@ -356,26 +356,26 @@ Add the following code in your GitHub workflow file :
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     
-    - name: Setup .NET SDK 9.0.x
-      uses: actions/setup-dotnet@v4
+    - name: Setup .NET SDK 10.0.x
+      uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: '9.0.x'
+        dotnet-version: '10.0.x'
         
     - name: Publish the app
       run: dotnet publish -c Release --property:PublishDir=publish # Publish the app to the API project publish folder
       working-directory: ./backend # Specify where to find the solution file in repository
 
     - name: Login to Azure 
-      uses: azure/login@v2
+      uses: azure/login@v3
       with:
         client-id: ${{ secrets.AZURE_CLIENT_ID }}
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       
     - name: Deploy backend to App Service
-      uses: azure/webapps-deploy@v2
+      uses: azure/webapps-deploy@v3
       with: 
         app-name: ${{ needs.deploy_infrastructure.outputs.appServiceName }} # Access to the previous job output to get the appServiceName deployed with bicep
         package: ./backend/ParkNDeploy.Api/publish # Path to the previously published app
@@ -384,9 +384,9 @@ Add the following code in your GitHub workflow file :
 Let's explain it a bit : 
 - `needs` clause allows you to wait a specified job before being executed, that way we ensure our infrastructure is provisioned before deploying our source code
 - `Publish the app` is specific on your backend stack : for dotnet API, the dotnet publish is sufficient to create a deployable bundle
-- `azure/webapps-deploy@v2` is the action that allows us to deploy our backend to Azure App Service
+- `azure/webapps-deploy@v3` is the action that allows us to deploy our backend to Azure App Service
 
-:bulb: Notice the `app-name` property on the `azure/webapps-deploy@v2` action, we're specifying **needs.deploy_infrastructure.outputs.appServiceName** variable value. 
+:bulb: Notice the `app-name` property on the `azure/webapps-deploy@v3` action, we're specifying **needs.deploy_infrastructure.outputs.appServiceName** variable value. 
 
 As its name implies, it is a value exposed by our `deploy_infrastructure` job. This trick allows us to pass value between jobs, but we need to expose those values. :smirk:
 

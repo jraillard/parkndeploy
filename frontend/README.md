@@ -21,7 +21,7 @@ Some libraries are used to enhance the app :
 
 ## Run 
 
-As mentionned in [main README file](../README.md#frontend) :
+As mentioned in [main README file](../README.md#frontend) :
 
 :one: Open the `./frontend` folder with Visual Studio Code
 

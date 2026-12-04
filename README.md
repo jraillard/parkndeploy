@@ -18,8 +18,8 @@ This course covers continuous integration and continuous deployment (CI/CD) pipe
   - [Fork](https://git-fork.com/) for GUI guys :star:
 
 - **[Optional]** IDEs to build the app locally : 
-  - Visual Studio Community with .Net 9 SDK (Backend)
-  - Visual Studio Code & Node JS >= 21.7.1 (Frontend)
+  - Visual Studio Community with .NET 10 SDK (Backend)
+  - Visual Studio Code & Node.js >= 24 (Frontend)
 
 ### Knowledges
 

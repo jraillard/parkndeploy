@@ -36,7 +36,7 @@ param location string
 param project string
 param identifier string
 
-resource swa 'Microsoft.Web/staticSites@2024-04-01 ' = {
+resource swa 'Microsoft.Web/staticSites@2025-03-01 ' = {
   name: '${project}-swa-${identifier}'
   location: location
   
@@ -152,19 +152,19 @@ Create the `deploy_frontend` job :
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: 'lts/*'
+        node-version: '24'
 
     - name: Build the app
       run: npm install && npm run build
       working-directory: ./frontend    
 
     - name: Login to Azure 
-      uses: azure/login@v2
+      uses: azure/login@v3
       with:
         client-id: ${{ secrets.AZURE_CLIENT_ID }}
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}

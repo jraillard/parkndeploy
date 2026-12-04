@@ -2,7 +2,7 @@
 
 `ParkNDeploy Backend` is a dotnet solution responsible to deliver the API capabilities.
 
-It is containing only one project : `ParkNDeploy.API`, a [dotnet 9 minimal API](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/overview?view=aspnetcore-9.0).
+It is containing only one project : `ParkNDeploy.API`, a [.NET 10 minimal API](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/overview?view=aspnetcore-10.0).
 
 ## Features 
 
@@ -34,12 +34,12 @@ The code is made to be as simple as it could, the main objective of this course 
   - our data fetching
   - and business logic
 > Again in real-wold you might want to split those for Maintainability & Extensibility
-> Details about what a Type HTTP Client is could be find [here](https://www.milanjovanovic.tech/blog/the-right-way-to-use-httpclient-in-dotnet).
+> Details about what a Type HTTP Client is can be found [here](https://www.milanjovanovic.tech/blog/the-right-way-to-use-httpclient-in-dotnet).
 
 ## Run
 
-As mentionned in [main README file](../README.md#backend) :
+As mentioned in [main README file](../README.md#backend) :
 
 - Open the `ParkNDeploy.sln` file with Visual Studio 
 - Hit the `Run` button using the `Project Https` profile (default one)
-- Wait the Swagger API to launch on your default navigator
+- Wait for the Swagger API to open in your default browser
