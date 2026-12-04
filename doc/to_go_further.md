@@ -11,3 +11,5 @@ The following ressources might fit your needs as they cover all the DevOps conce
 :book: [Designing and Implementing Microsoft DevOps Solutions course](https://learn.microsoft.com/credentials/certifications/exams/az-400/)
 
 &rarr; This course, available on Microsoft Learn, is designed to help you prepare for the AZ-400 certification exam. It includes a mix of hands-on labs and written materials that cover various DevOps practices and tools. By completing this course, you will gain the knowledge and skills needed to become a certified DevOps Engineer Expert.
+
+> :warning: The AZ-400 exam and the DevOps Engineer Expert certification retire on February 1, 2027. They are replaced by the [Agentic DevOps Engineer Expert](https://learn.microsoft.com/credentials/certifications/exams/az-401/) certification (exam AZ-401), which adds AI-assisted DevOps with GitHub Copilot. The AZ-400 learning content remains a solid DevOps foundation.
