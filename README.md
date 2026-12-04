@@ -36,19 +36,19 @@ This course covers continuous integration and continuous deployment (CI/CD) pipe
 
 First of all, you'll need to get the source code :grin: : 
 
-- Fork this project on your personnal GitHub account 
+- Fork this project on your personal GitHub account 
 
 :warning: Keep `Copy the DEFAULT branch only` option checked (to avoid conflicts between branch names).
 
-> If you never made a fork, just follow the steps mentionned [here](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo#forking-a-repository) :eyes:.
+> If you never made a fork, just follow the steps mentioned [here](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo#forking-a-repository) :eyes:.
 
 - Clone the project on your local machine
 
-> Again, if you never did it, just follow the steps mentionned [here](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo#cloning-your-forked-repository) :eyes:.
+> Again, if you never did it, just follow the steps mentioned [here](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo#cloning-your-forked-repository) :eyes:.
 
 - And that's it ! :sparkles: 
 
-> :bulb: The repository will contain the `main` branch as you're starting point. 
+> :bulb: The repository will contain the `main` branch as your starting point. 
 > You're free to use `feature branches` or not. 
 > 
 > If for some reasons you're blocked during this workshop, you can check 
@@ -59,10 +59,10 @@ First of all, you'll need to get the source code :grin: :
 Easiest one :
 - Open the `ParkNDeploy.sln` file with Visual Studio 
 - Hit the `Run` button using the `Project Https` profile (default one)
-- Wait the Swagger API to launch on your default navigator
+- Wait for the Swagger UI to open in your default browser
 - You can start to play with it to see what it does :video_game:
 
-> Some details about how the API is made and what it does could be find in the [backend README file](./backend/README.md).
+> Some details about how the API is made and what it does can be found in the [backend README file](./backend/README.md).
 
 ### Frontend
 ---
@@ -79,7 +79,7 @@ Follow the next steps :
 # This will download all the dependencies for the frontend
 npm install
 
-# This will compiles and run the frontend app under a Vite developpement server
+# This compiles and runs the frontend app under a Vite development server
 npm run dev
 
 # If it works, you should see a localhost URL link
@@ -94,15 +94,15 @@ npm run dev
   
   - Click on ![play button](./doc/assets/vscode_debug_play_button.png) 
 
-  &rarr; Basically VS Code will run the [launch.json config](./frontend/.vscode/launch.json) which launch a Chrome navigator and attach the VS Code debugger to the frontend app process. This will allow you to debug through breakpoints and so on inside Visual Studio code (instead of spamming your source code with `console.log()` :stuck_out_tongue_winking_eye:).
+  &rarr; Basically VS Code will run the [launch.json config](./frontend/.vscode/launch.json) which launches a Chrome browser and attach the VS Code debugger to the frontend app process. This will allow you to debug through breakpoints and so on inside Visual Studio code (instead of spamming your source code with `console.log()` :stuck_out_tongue_winking_eye:).
 
-> Some details about how the Frontend App is made and what it does could be find in the [frontend README file](./frontend/README.md)
+> Some details about how the Frontend App is made and what it does can be found in the [frontend README file](./frontend/README.md)
 
 ## Let's dive-In !
 
 :rocket: Buckle up, folks! It's time to blast off to the [first step](./doc/step0_studying_devops.md) of our course. Ready, set, deploy!
 
-## Additional Resources (for DevOps enthusiastics)
+## Additional Resources (for DevOps enthusiasts)
 
 First of all, I hope this initiation gave you interest into DevOps concepts and that you understand how it could help you in your day-to-day tasks in real-world project.
 

@@ -2,32 +2,32 @@
 
 ## State about Azure resources
 
-In order to deploy a react application there's multiple ways of doing it :
+In order to deploy a react application there are multiple ways of doing it :
 - Azure App Service : quite a bit expensive (CPU wise) for an SPA
 - [Azure Storage Account](https://byalexblog.net/article/react-azure-storage/) : basic storage resources allowing you to store and expose your html files (that's basically what a SPA is under the hood)
-- Azure Static Web app : quite new resource created specially for static apps such as SPAs
+- Azure Static Web app : quite recent resource created specifically for static apps such as SPAs
 
 We will then go for this option : `Azure Static Web App`.
 
-This resource is offering tons of usefull [functionnalities](https://learn.microsoft.com/azure/static-web-apps/overview) but here we gonna stay simple : we just want to deploy our App on it.
+This resource is offering tons of useful [functionalities](https://learn.microsoft.com/azure/static-web-apps/overview) but here we're gonna stay simple : we just want to deploy our App on it.
 
-:bulb: For instance, we not gonna use [Preview environments](https://learn.microsoft.com/azure/static-web-apps/preview-environments) (but you can after this workshop if you are interested in :smirk:).
+:bulb: For instance, we're not gonna use [Preview environments](https://learn.microsoft.com/azure/static-web-apps/preview-environments) (but you can after this workshop if you are interested in :smirk:).
 
 Our new resource will be part of our previously created resource group, therefore our Azure infrastructure will look like this : 
 
 ```
-tenant                                  <- no need to be provisionned (but authentication required ...)
-    └── subscription                    <- no need to be provisionned (but authentication required ...)
-        └── resourceGroup               <- already provisionned   
-            ├── appServicePlan          <- already provisionned   
-            |   └── appService          <- already provisionned
+tenant                                  <- no need to be provisioned (but authentication required ...)
+    └── subscription                    <- no need to be provisioned (but authentication required ...)
+        └── resourceGroup               <- already provisioned   
+            ├── appServicePlan          <- already provisioned   
+            |   └── appService          <- already provisioned
             └── staticWebApp
-                └── ** Your Wonderfull Frontend **
+                └── ** Your Wonderful Frontend **
 ```
 
 ## Create Frontend Infrastructure
 
-As we did for our `App Service` resource, we gonna create a `Static Web App` bicep module.
+As we did for our `App Service` resource, we're gonna create a `Static Web App` bicep module.
 
 Create a `./infrastructure/modules/staticWebApp.bicep` file with the following code : 
 
@@ -50,8 +50,8 @@ resource swa 'Microsoft.Web/staticSites@2024-04-01 ' = {
 output swaName string = swa.name // Expose Static Web App name as we did for App Service for deployment purpose
 ```
 
-Nothing fancy, it's quite a basic resource provisionning for our use case. 
-> **TLDR** : Do not miss the `properties` as the documentation doesnt make it mandatory, errors logs aren't telling explicitly to you, but it took me quite a time of debugging to figure out it is mandatory. :dizzy_face:
+Nothing fancy, it's quite a basic resource provisioning for our use case. 
+> **TLDR** : Do not miss the `properties` as the documentation doesn't make it mandatory, errors logs aren't telling explicitly to you, but it took me quite a time of debugging to figure out it is mandatory. :dizzy_face:
 >
 > Thanks this [post](https://github.com/Azure/static-web-apps/issues/868) for giving me the answer. :pray:
 
@@ -74,7 +74,7 @@ module staticWebApp 'modules/staticWebApp.bicep' = {
 }
 
 output appServiceName string = appService.outputs.appServiceName // Export AppServiceName in order to deploy the API later on
-output staticWebAppName string = staticWebApp.outputs.swaName // Export StaticWebAppName in order to deploy the Frontend late
+output staticWebAppName string = staticWebApp.outputs.swaName // Export StaticWebAppName in order to deploy the Frontend later
 ```
 
 You may have seen that we also expose the `staticWebAppName` to be able to deploy our code on it after. :wink:
@@ -85,14 +85,14 @@ Our CD pipeline for our infrastructure is actually almost ready to go.
 
 We first need to add our new bicep parameter : **swaLocation**.
 
-As we did with **location**, we gonna create a `AZURE_SWA_REGION` GitHub repository secret.
+As we did with **location**, we're gonna create a `AZURE_SWA_REGION` GitHub repository secret.
 
 Use `westeurope` for this workshop. Static Web Apps is only available in a limited set of regions.
 
 Then you just have to adjust our `bicep_deploy` step to use it : 
 
 ```yaml
-- name: Deploy bicep
+    - name: Deploy bicep
       id: bicep_deploy
       uses: azure/arm-deploy@v2
       with:
@@ -109,15 +109,15 @@ When it's finished come back to the **Azure Portal** and look for your freshly d
 
 On the **Overview** page, look for the `URL` link and click on it.
 
-:bulb: The URL is pseudo-randomly generated, to have a custom domain it requires [few more steps](https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain).
+:bulb: The URL is pseudo-randomly generated, to have a custom domain it requires [a few more steps](https://learn.microsoft.com/en-us/azure/static-web-apps/custom-domain).
 
-You should face with the following page telling you that you're resource is ready to host your code : 
+You should see the following page telling you that your resource is ready to host your code : 
 
 ![swa default page](./assets/swa_default_page.png)
 
 ## Deploy Frontend App
 
-You may know what we gonna do now right ? :eyes:
+You may know what we're gonna do now right ? :eyes:
 
 We'll create another deployment job for frontend, `deploy_frontend` for instance.
 
@@ -128,7 +128,7 @@ Commit, push and go !
 So let's do it, expose the `staticWebAppName` output :
 
 ```yaml
-deploy_infrastructure:
+  deploy_infrastructure:
     runs-on: ubuntu-latest
     environment: production
 
@@ -143,9 +143,9 @@ deploy_infrastructure:
 Create the `deploy_frontend` job : 
 
 ```yaml
-# deploy_infrastructure ...
+  # deploy_infrastructure ...
 
-deploy_frontend:
+  deploy_frontend:
     runs-on: ubuntu-latest
     needs: deploy_infrastructure
     environment: production
@@ -153,6 +153,11 @@ deploy_frontend:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 'lts/*'
 
     - name: Build the app
       run: npm install && npm run build
@@ -174,7 +179,7 @@ deploy_frontend:
         skip_api_build: true
 ```
 
-> **Note** : You may have seen that now, two jobs will depends on **deploy_infrastructure** job. This will cause both **deploy_frontend** and **deploy_backend** to be run in parallel. :eyes:
+> **Note** : You may have seen that now, two jobs will depend on **deploy_infrastructure** job. This will cause both **deploy_frontend** and **deploy_backend** to be run in parallel. :eyes:
  
 Commit, Push, run your workflow and ... what happened ?
 
@@ -192,28 +197,27 @@ Here you have two options :
 - Get it manually from your resource on **Azure Portal**, store it as a secret, and use it in your workflow
 - Get it automatically during your job through `az cli`, assign it in a workflow scoped variable and use it directly
 
-To be consistent with the workshop, we'll go on the automated way (also to avoid push ing your secret on the web ...) but you could try the manual way if you want. :wink:
+To be consistent with the workshop, we'll go on the automated way (also to avoid pushing your secret on the web ...) but you could try the manual way if you want. :wink:
 
 Add the following step in your `deploy_frontend` job : 
 
 ```yaml
+    # Login to Azure
+    # ...
 
-# Login to Azure
-# ...
-
-- name: Get Static Web App deployment token
+    - name: Get Static Web App deployment token
       run: |      
         SWA_DEPLOYMENT_TOKEN=$(az staticwebapp secrets list -n ${{ needs.deploy_infrastructure.outputs.staticWebAppName }} -o tsv --query properties.apiKey)
         echo SWA_DEPLOYMENT_TOKEN=$SWA_DEPLOYMENT_TOKEN >> $GITHUB_ENV
 
-# Deploy frontend to Static Web App
-# ...
+    # Deploy frontend to Static Web App
+    # ...
 ```
 
-and pass your freshly new `SWA_DEPLOYMENT_TOKEN` variable to your `azure/static-web-apps-deploy@v1` action : 
+and pass your brand new `SWA_DEPLOYMENT_TOKEN` variable to your `azure/static-web-apps-deploy@v1` action : 
 
 ```yaml
-- name: Deploy frontend to Static Web App
+    - name: Deploy frontend to Static Web App
       uses: azure/static-web-apps-deploy@v1
       with:
         azure_static_web_apps_api_token: ${{ env.SWA_DEPLOYMENT_TOKEN }}
@@ -225,10 +229,10 @@ and pass your freshly new `SWA_DEPLOYMENT_TOKEN` variable to your `azure/static-
 
 Now you can push your code again, trigger your workflow again and tadah. :sparkles:
 
-Our app is now deployed let see how wonderfull it looks ! 
+Our app is now deployed let's see how wonderful it looks ! 
 
 Wait ... seems there's a problem with the backend no ? :disappointed_relieved:
 
 ![react app no backend error](./assets/react_app_no_backend_error.png)
 
-Let's troobleshoot this [connexion problem](step3_troobleshooting_connexion.md). :eyeglasses:
+Let's troubleshoot this [connection problem](step3_troobleshooting_connexion.md). :eyeglasses:

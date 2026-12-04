@@ -2,21 +2,21 @@
 
 Below you'll find some suggestions to improve our project.
 
-Those will be splited in two types : functionnalities, refactorings.
+Those are split into two types : functionalities and refactorings.
 
-As its name implies, it would be better to implement functionnalities before thinking about refactorings but the choice is yours. :wink:
+As its name implies, it would be better to implement functionalities before thinking about refactorings but the choice is yours. :wink:
 
 Stars number will indicate the difficulty.
 
-Every suggested improvements will be followed with clue(s) to achieve it.
+Every suggested improvement comes with clue(s) to achieve it.
 
-## New functionnalities
+## New functionalities
 
 :star: Trigger the deployment pipeline using git tag 
 
-&rarr; In Git, a tag is a way to mark our source code and associate a version on it.
+&rarr; In Git, a tag is a way to mark our source code and associate a version to it.
 
-:bulb: You can restrict the tag to follow the semantic versionning : `MAJOR.MINOR.PATCH` , where MAJOR, MINOR and PATCH are a digit from 0 to 9.
+:bulb: You can restrict the tag to follow the semantic versioning : `MAJOR.MINOR.PATCH` , where MAJOR, MINOR and PATCH are a digit from 0 to 9.
 
 :star::star: Create a CI Pipeline specific for Pull Requests
 
@@ -32,11 +32,11 @@ Every suggested improvements will be followed with clue(s) to achieve it.
 - For Backend app :
   - [build the dotnet app in release mode](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-build)
 
-&rarr; This aim to have a minimal check (the solution compiles) when someone is making a pull request on your repository before reviewing the code and merge it :wink:
+&rarr; This aims to have a minimal check (the solution compiles) when someone is making a pull request on your repository before reviewing the code and merging it :wink:
 
 :star::star: Create the CI Pipeline for releases and connect it to our CD Pipeline
 
-&rarr; At this step, CI release pipeline could just be single or multiple jobs (for both frontend & backend) executed before CD pipeline Jobs. Spliting into two distinct workflows is further refactoring step.
+&rarr; At this step, CI release pipeline could just be single or multiple jobs (for both frontend & backend) executed before CD pipeline Jobs. Splitting into two distinct workflows is a further refactoring step.
 
 &rarr; The CI release pipeline would (in parallel or sequentially) : 
 - For Frontend app :
@@ -46,19 +46,19 @@ Every suggested improvements will be followed with clue(s) to achieve it.
   - publish the dotnet app
   - create and push the artifact
 
-&rarr; The CD pipeline should be automatically triggered when your CI pipeline is ended
+&rarr; The CD pipeline should be automatically triggered when your CI pipeline has ended
 
-&rarr; The CD pipeline should download the previous uploaded artifacts instead of building it
+&rarr; The CD pipeline should download the previously uploaded artifacts instead of building it
 
 :star::star::star: Display the app version in the Frontend app
 
 &rarr; You need to be able to trigger your pipeline by a tag, in order to get the version
 
-&rarr; You not necessarily need to have a CI release pipeline implemented but you can
+&rarr; You don't necessarily need to have a CI release pipeline implemented but you can
 
-&rarr; You need to pass, somehow, the version to the App in order to display it, the [frontend README file](../frontend/README.md) might give your somes clues ... :eyes:
+&rarr; You need to pass, somehow, the version to the App in order to display it, the [frontend README file](../frontend/README.md) might give you some clues ... :eyes:
 
-:star::star::star::star: Your package version displayed should be consistent in your repository.
+:star::star::star::star: The displayed package version should be consistent with your repository.
 
 &rarr; Means we can see the version in source code somehow 
 
@@ -66,29 +66,29 @@ Every suggested improvements will be followed with clue(s) to achieve it.
 
 :star: Match the least privilege principle 
 
-&rarr; Refactor the permissions to be retrieve only when needed (not on workflow level here ... :eyes:)
+&rarr; Refactor the permissions to be retrieved only when needed (not on workflow level here ... :eyes:)
 
 :star::star: Split your CI and CD pipeline into two workflows
 
-&rarr; A tag should trigger CI workflow and this workflow should trigger CD workflow if it pass
+&rarr; A tag should trigger CI workflow and this workflow should trigger CD workflow if it passes
 
 :bulb: Test the two possibilities and analyze pros and cons :
 - workflow_run
 - workflow_call
 
-When you're done, compare your finds with this [article](https://jiminbyun.medium.com/github-actions-workflow-run-vs-workflow-call-3f1a5c6e19d4). :eyes:
+When you're done, compare your findings with this [article](https://jiminbyun.medium.com/github-actions-workflow-run-vs-workflow-call-3f1a5c6e19d4). :eyes:
 
-:star::star::star: Allow developer team to trigger the CD pipeline manually by specifying whether an artifact or a previous CI run_id.
+:star::star::star: Allow the developer team to trigger the CD pipeline manually by specifying either an artifact or a previous CI run_id.
 
-&rarr; Remember that workflow_dispatch will only works if youre workflows are on default branch or if you're using GitHub CLI to trigger it.
+&rarr; Remember that workflow_dispatch only works if your workflows are on default branch or if you're using GitHub CLI to trigger it.
 
 ## Next Level
 
-:star::star::star::star::star: Allow developper team to deploy whether on :
-- production environment (actual behavior)
+:star::star::star::star::star: Allow the developer team to deploy either on :
+- production environment (current behavior)
 - dev environment
 
-If all workflow is trigger by a tag &rarr; it should match the following pattern : X.Y.Z-rc-XXXX (where X, Y, Z are all single digit)
+If the workflow is triggered by a tag &rarr; it should match the following pattern : X.Y.Z-rc-XXXX (where X, Y, Z are all single digit)
 
 &rarr; Solution should keep all previous features
 

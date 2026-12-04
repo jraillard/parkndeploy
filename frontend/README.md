@@ -33,7 +33,7 @@ As mentionned in [main README file](../README.md#frontend) :
 # This will download all the dependencies for the frontend
 npm install
 
-# This will compiles and run the frontend app under a Vite developpement server
+# This compiles and runs the frontend app under a Vite development server
 npm run dev
 
 # If it works, you should see a localhost URL link
