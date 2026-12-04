@@ -12,8 +12,7 @@ namespace ParkNDeploy.Api.Endpoints
 
                 return parkings;
             })
-            .WithName("GetAngersParkings")
-            .WithOpenApi();
+            .WithName("GetAngersParkings");
         }
     }
 }

@@ -1,4 +1,6 @@
+using System.Globalization;
 ﻿using System.Linq;
+using System.Text;
 using System.Text.Json.Serialization;
 
 namespace ParkNDeploy.Api.Services
@@ -23,11 +25,10 @@ namespace ParkNDeploy.Api.Services
         {
             // Compute URL to call depending on filters
             var parkingAngersDataSetUrl = "/api/explore/v2.1/catalog/datasets/parking-angers/records?order_by=nom&limit=100";
-            var angersStationnementDataSetUrl = "/api/explore/v2.1/catalog/datasets/angers_stationnement/records?order_by=id_parking&limit=100";
+            var angersStationnementDataSetUrl = "/api/explore/v2.1/catalog/datasets/angers_stationnement/records?limit=100";
             if (!string.IsNullOrEmpty(parkingName))
             {
                 parkingAngersDataSetUrl += $"&where=search(nom%2C%20%22{parkingName}%22)";
-                angersStationnementDataSetUrl += $"&where=search(id_parking%2C%20%22{parkingName}%22)";
             }
 
             // Retrieve real-time parking data from parking-angers dataset
@@ -57,30 +58,57 @@ namespace ParkNDeploy.Api.Services
             }
             else
             {
-                // Merge the data from both datasets
-                parkingData = Enumerable.Zip(
-                        parkingAngersDataSetResponse.Parkings,
-                        angersStationnementDataSetResponse.Parkings,
-                        (parkingAngers, angersStationnement) =>
-                        {
-                            return new Parking(
-                                parkingAngers.Name,
-                                parkingAngers.AvailablePlaces,
-                                angersStationnement.Address,
-                                ((double)parkingAngers.AvailablePlaces / angersStationnement.MaxPlaces) switch
-                                {
-                                    // sub 10% = Red, sub 50% = Orange, 50%+ = Green, undefined otherwise
-                                    <= 0.10f => ParkingStatus.Red,
-                                    <= 0.50f => ParkingStatus.Orange,
-                                    > 0.50f => ParkingStatus.Green,
-                                    _ => ParkingStatus.Undefined
-                                }
-                            );
-                        })
+                // Merge the data from both datasets : they share no identifier, so parkings are matched by name
+                // (e.g. "Saint Laud 2" in parking-angers is "Parking St Laud II" in angers_stationnement)
+                parkingData = parkingAngersDataSetResponse.Parkings
+                    .Select(parkingAngers =>
+                    {
+                        var name = NormalizeName(parkingAngers.Name);
+                        var angersStationnement = angersStationnementDataSetResponse.Parkings
+                            .FirstOrDefault(x => NormalizeName(x.Name) == name)
+                            ?? angersStationnementDataSetResponse.Parkings
+                            .FirstOrDefault(x => NormalizeName(x.Name).EndsWith($" {name}"));
+
+                        if (angersStationnement is null || angersStationnement.MaxPlaces <= 0)
+                            return new Parking(parkingAngers.Name, parkingAngers.AvailablePlaces, string.Empty, ParkingStatus.Undefined);
+
+                        return new Parking(
+                            parkingAngers.Name,
+                            parkingAngers.AvailablePlaces,
+                            angersStationnement.Address,
+                            ((double)parkingAngers.AvailablePlaces / angersStationnement.MaxPlaces) switch
+                            {
+                                // sub 10% = Red, sub 50% = Orange, 50%+ = Green
+                                <= 0.10f => ParkingStatus.Red,
+                                <= 0.50f => ParkingStatus.Orange,
+                                _ => ParkingStatus.Green
+                            }
+                        );
+                    })
                     .OrderByDescending(x => x.AvailablePlaces);
             }
 
             return parkingData.ToArray();
+        }
+
+        /// <summary>
+        /// Normalize a parking name so that both datasets spellings can be compared
+        /// </summary>
+        private static string NormalizeName(string name)
+        {
+            var withoutAccents = new string(name
+                .Normalize(NormalizationForm.FormD)
+                .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                .ToArray());
+
+            var words = withoutAccents
+                .ToLowerInvariant()
+                .Replace('-', ' ')
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Where(word => word is not ("parking" or "du" or "le"))
+                .Select(word => word switch { "st" => "saint", "ii" => "2", _ => word });
+
+            return string.Join(' ', words);
         }
     }
 
@@ -97,7 +125,7 @@ namespace ParkNDeploy.Api.Services
         [property: JsonPropertyName("results")] AngersStationnementDataSetResponseItem[] Parkings);
 
     public record AngersStationnementDataSetResponseItem(
-        [property: JsonPropertyName("id_parking")] string Name,
+        [property: JsonPropertyName("nom")] string Name,
         [property: JsonPropertyName("adresse")] string Address,
         [property: JsonPropertyName("nb_places")] int MaxPlaces);
 

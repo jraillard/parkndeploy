@@ -1,4 +1,4 @@
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using ParkNDeploy.Api.Endpoints;
 using ParkNDeploy.Api.Services;
 
