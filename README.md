@@ -9,9 +9,7 @@ This course covers continuous integration and continuous deployment (CI/CD) pipe
 
 ### Tools
 
-- An Azure Account in order to deploy your App :rocket: 
-  - [Azure Students](./doc/azure_students.md)
-  - [Classic one](https://azure.microsoft.com/pricing/purchase-options/azure-account?icid=azurefreeaccount) (you will be ask to put a credit card even if nothing is debited)
+- A [classic Azure free account](./doc/azure_account.md) in order to deploy your App :rocket:
 
 - A GitHub account in order to fork this repo and start to work :wink:
 
@@ -109,3 +107,5 @@ npm run dev
 First of all, I hope this initiation gave you interest into DevOps concepts and that you understand how it could help you in your day-to-day tasks in real-world project.
 
 Now for a treasure trove of additional resources to dive deeper into DevOps concepts, check out the [**to go further section**](doc/to_go_further.md). :eyes:
+
+Once you have finished the exercises and sent your fork to your teacher, don't forget to [clean up your Azure subscription](doc/azure_cleanup.md). :broom:
