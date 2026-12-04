@@ -100,6 +100,8 @@ You'll now have three options :
 - Studying by your own following some [additionnal resources](to_go_further.md) :rocket:
 - Leave it there, you heard enough about DevOps for now :dizzy_face:
 
+:warning: Do not clean up your Azure subscription yet if you continue with the exercises.
+
 Whatever, I hope you enjoyed this initiation DevOps workshop as much as me to produce it. :metal:
 
 Feel free to leave me a comment on my [email adress](mailto:ju.raillard@hotmail.fr) or on my [LinkedIn](https://www.linkedin.com/in/julien-raillard/). :blush:

@@ -10,7 +10,7 @@ An App Service should always be deployed under an `App Service Plan` : think of 
 
 Finally, in Azure, ***every single resources*** should be created under a `resource group`. Usually we associate it with an environment as it is, by default, ensuring compartmentalization.
 
-Resource groups are also bound to a subscription (you're Azure Student one for example), also bound to a tenant (in your case, the one bound to your microsoft email adress).
+Resource groups are also bound to a subscription (your Azure free account one for example), also bound to a tenant (in your case, the one bound to your microsoft email adress).
 
 That being said, our Azure infrastructure will look like this : 
 
