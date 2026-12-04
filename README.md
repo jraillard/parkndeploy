@@ -57,7 +57,7 @@ First of all, you'll need to get the source code :grin: :
 ### Backend
 ---
 Easiest one :
-- Open the `ParkNDeploy.sln` file with Visual Studio 
+- Open the `ParkNDeploy.slnx` file with Visual Studio 
 - Hit the `Run` button using the `Project Https` profile (default one)
 - Wait for the Swagger UI to open in your default browser
 - You can start to play with it to see what it does :video_game:

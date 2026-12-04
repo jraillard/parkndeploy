@@ -40,6 +40,6 @@ The code is made to be as simple as it could, the main objective of this course 
 
 As mentioned in [main README file](../README.md#backend) :
 
-- Open the `ParkNDeploy.sln` file with Visual Studio 
+- Open the `ParkNDeploy.slnx` file with Visual Studio 
 - Hit the `Run` button using the `Project Https` profile (default one)
 - Wait for the Swagger API to open in your default browser
