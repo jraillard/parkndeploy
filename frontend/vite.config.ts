@@ -21,4 +21,8 @@ export default defineConfig({
     },
   },  
   plugins: [react(), tailwindcss()],
+  define: {
+    // Expose package.json version (set by npm when running scripts) to the app at build time
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
+  },
 })

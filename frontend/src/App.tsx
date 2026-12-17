@@ -31,6 +31,9 @@ function App() {
       {isPending && <LoadingSpinner className="mr-2 h-4 w-4 animate-spin" />}
       {isError && <span>Something went wrong with the backend ...</span>}
       {data && <ParkingList parkings={data.parkings} />}
+      <footer className="fixed bottom-0 left-0 right-0 py-2 text-center text-sm text-white bg-gray-800">
+        ParkNDeploy {__APP_VERSION__}
+      </footer>
     </div>
   );
 }
