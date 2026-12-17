@@ -76,11 +76,13 @@ Every suggested improvement comes with clue(s) to achieve it.
 - workflow_run
 - workflow_call
 
+:warning: workflow_run only triggers when the triggered workflow file is on the default branch.
+
 When you're done, compare your findings with this [article](https://jiminbyun.medium.com/github-actions-workflow-run-vs-workflow-call-3f1a5c6e19d4). :eyes:
 
 :star::star::star: Allow the developer team to trigger the CD pipeline manually by specifying either an artifact or a previous CI run_id.
 
-&rarr; Remember that workflow_dispatch only works if your workflows are on default branch or if you're using GitHub CLI to trigger it.
+&rarr; Remember that workflow_dispatch only shows up in GitHub UI for workflows on the default branch. From another branch, use GitHub CLI (`gh workflow run <workflow> --ref <branch>`) : it only works once GitHub knows the workflow, meaning it is on the default branch or has already been triggered by another event (otherwise you'll get a 404).
 
 ## Next Level
 
@@ -88,7 +90,7 @@ When you're done, compare your findings with this [article](https://jiminbyun.me
 - production environment (current behavior)
 - dev environment
 
-If the workflow is triggered by a tag &rarr; it should match the following pattern : X.Y.Z-rc-XXXX (where X, Y, Z are all single digit)
+If the workflow is triggered by a tag &rarr; it should match the following pattern : X.Y.Z-rc-XXXX
 
 &rarr; Solution should keep all previous features
 
