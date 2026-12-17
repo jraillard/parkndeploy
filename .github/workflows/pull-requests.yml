@@ -1,0 +1,40 @@
+name: Pull Requests Checks
+
+on: pull_request
+
+jobs:
+# Two independent jobs run in parallel to save time
+  check_backend:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Setup .NET SDK 10.0.x
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Build the app in release mode
+      run: dotnet build -c Release
+      working-directory: ./backend
+
+  check_frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+
+    - name: Build the app & run linting
+      working-directory: ./frontend
+      run: |
+        npm ci
+        npm run build
+        npm run lint
