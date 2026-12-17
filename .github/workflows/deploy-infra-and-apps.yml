@@ -13,6 +13,52 @@ env:
   AZURE_RG_NAME: rg-${{ vars.PROJECT_NAME }}-${{ vars.AZURE_RESOURCE_IDENTIFIER }}
   
 jobs:
+  build_backend_artifact:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Setup .NET SDK 10.0.x
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Publish the app
+      run: dotnet publish -c Release --property:PublishDir=publish # Publish the app to the API project publish folder
+      working-directory: ./backend # Specify where to find the solution file in repository
+
+    - name: Upload the backend artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: backend-artifact
+        path: ./backend/ParkNDeploy.Api/publish
+        retention-days: 5 # Default is 90 days, way too long for our use case
+
+  build_frontend_artifact:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+
+    - name: Build the app
+      run: npm ci && npm run build
+      working-directory: ./frontend
+
+    - name: Upload the frontend artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: frontend-artifact
+        path: ./frontend/dist
+        retention-days: 5 # Default is 90 days, way too long for our use case
+
   deploy_infrastructure:
     runs-on: ubuntu-latest
     environment: production # bind the job to the production environment
@@ -50,21 +96,15 @@ jobs:
 
   deploy_backend:
     runs-on: ubuntu-latest
-    needs: deploy_infrastructure
+    needs: [build_backend_artifact, deploy_infrastructure]
     environment: production
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7
-    
-    - name: Setup .NET SDK 10.0.x
-      uses: actions/setup-dotnet@v6
+    - name: Download the backend artifact
+      uses: actions/download-artifact@v8
       with:
-        dotnet-version: '10.0.x'
-        
-    - name: Publish the app
-      run: dotnet publish -c Release --property:PublishDir=publish # Publish the app to the API project publish folder
-      working-directory: ./backend # Specify where to find the solution file in repository
+        name: backend-artifact
+        path: ./backend-artifact
 
     - name: Login to Azure 
       uses: azure/login@v3
@@ -77,25 +117,19 @@ jobs:
       uses: azure/webapps-deploy@v3
       with: 
         app-name: ${{ needs.deploy_infrastructure.outputs.appServiceName }} # Access to the previous job output to get the appServiceName deployed with bicep
-        package: ./backend/ParkNDeploy.Api/publish # Path to the previously published app
+        package: ./backend-artifact
 
   deploy_frontend:
     runs-on: ubuntu-latest
-    needs: deploy_infrastructure
+    needs: [build_frontend_artifact, deploy_infrastructure]
     environment: production
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
+    - name: Download the frontend artifact
+      uses: actions/download-artifact@v8
       with:
-        node-version: '24'
-
-    - name: Build the app
-      run: npm install && npm run build
-      working-directory: ./frontend    
+        name: frontend-artifact
+        path: ./frontend-artifact
 
     - name: Login to Azure 
       uses: azure/login@v3
@@ -113,7 +147,7 @@ jobs:
       uses: azure/static-web-apps-deploy@v1
       with:
         azure_static_web_apps_api_token: ${{ env.SWA_DEPLOYMENT_TOKEN }}
-        app_location: frontend/dist
+        app_location: frontend-artifact
         action: upload
         skip_app_build: true
         skip_api_build: true
