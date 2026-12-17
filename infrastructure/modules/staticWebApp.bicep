@@ -6,8 +6,9 @@ resource swa 'Microsoft.Web/staticSites@2025-03-01' = {
   name: '${project}-swa-${identifier}'
   location: location
   
-  sku: {
-    name: 'Free'
+  sku: {   
+    name: 'Standard'
+    tier: 'Standard'
   }  
 
   properties: {} // Even empty, it's mandatory ...
