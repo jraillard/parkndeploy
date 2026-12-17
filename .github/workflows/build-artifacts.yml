@@ -1,7 +1,8 @@
 on:
   push:
     tags:
-      - '[0-9]+.[0-9]+.[0-9]+' # Only semantic version tags (MAJOR.MINOR.PATCH) trigger a deployment
+      - '[0-9]+.[0-9]+.[0-9]+' # Release tags (MAJOR.MINOR.PATCH) deploy on production
+      - '[0-9]+.[0-9]+.[0-9]+-rc-[0-9][0-9][0-9][0-9]' # Release candidate tags (MAJOR.MINOR.PATCH-rc-XXXX) deploy on dev
 
 permissions:
   contents: read # Default permissions for every job: only read the repository content
@@ -80,6 +81,8 @@ jobs:
   call_deploy_workflow:
     needs: [build_backend_artifact, build_frontend_artifact]
     uses: ./.github/workflows/deploy-artifacts.yml # Reusable workflow located in the same repository and commit
+    with:
+      environment: ${{ contains(github.ref_name, '-rc-') && 'dev' || 'production' }} # Release candidates go to dev, releases to production
     secrets: inherit # Give the called workflow access to the caller secrets
     permissions: # The called workflow can't have more permissions than the ones granted here
       contents: read

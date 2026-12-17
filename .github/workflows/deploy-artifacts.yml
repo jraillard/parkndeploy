@@ -1,7 +1,19 @@
 on:
   workflow_call: # Called by the CI workflow once artifacts are built (artifacts belong to the caller run)
+    inputs:
+      environment:
+        description: 'Target environment (production or dev)'
+        required: true
+        type: string
   workflow_dispatch: # Manual deployment of artifacts built by a previous CI run
     inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options:
+          - production
+          - dev
       run_id:
         description: 'CI run id that built the artifacts to deploy'
         required: true
@@ -19,14 +31,15 @@ permissions:
   contents: read
 
 env: 
-  AZURE_RG_NAME: rg-${{ vars.PROJECT_NAME }}-${{ vars.AZURE_RESOURCE_IDENTIFIER }}
   # When called by the CI workflow, github.run_id is the caller run id: artifacts are found in it
   ARTIFACTS_RUN_ID: ${{ inputs.run_id || github.run_id }}
 
 jobs:
   deploy_infrastructure:
     runs-on: ubuntu-latest
-    environment: production # bind the job to the production environment
+    environment: ${{ inputs.environment }} # bind the job to the target environment (its variables & secrets override the repository ones)
+    env:
+      AZURE_RG_NAME: rg-${{ vars.PROJECT_NAME }}-${{ vars.AZURE_RESOURCE_IDENTIFIER }} # Job level as environment variables are only available once the job is bound to it
     permissions:
       contents: read
       id-token: write # Required to fetch an OIDC token for the Azure federated credential
@@ -65,7 +78,7 @@ jobs:
   deploy_backend:
     runs-on: ubuntu-latest
     needs: deploy_infrastructure
-    environment: production
+    environment: ${{ inputs.environment }}
     permissions:
       actions: read # Required to download artifacts from another workflow run
       id-token: write # Required to fetch an OIDC token for the Azure federated credential
@@ -96,7 +109,7 @@ jobs:
   deploy_frontend:
     runs-on: ubuntu-latest
     needs: deploy_infrastructure
-    environment: production
+    environment: ${{ inputs.environment }}
     permissions:
       actions: read # Required to download artifacts from another workflow run
       id-token: write # Required to fetch an OIDC token for the Azure federated credential
