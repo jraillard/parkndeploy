@@ -1,86 +1,29 @@
 on:
-  push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+' # Only semantic version tags (MAJOR.MINOR.PATCH) trigger a deployment
-  workflow_dispatch:
+  workflow_call: # Called by the CI workflow once artifacts are built (artifacts belong to the caller run)
+  workflow_dispatch: # Manual deployment of artifacts built by a previous CI run
+    inputs:
+      run_id:
+        description: 'CI run id that built the artifacts to deploy'
+        required: true
+        type: string
+      backend_artifact_id:
+        description: 'Backend artifact id (optional, artifact named backend-artifact of the run is used otherwise)'
+        required: false
+        type: string
+      frontend_artifact_id:
+        description: 'Frontend artifact id (optional, artifact named frontend-artifact of the run is used otherwise)'
+        required: false
+        type: string
 
 permissions:
-  contents: read # Default permissions for every job: only read the repository content
+  contents: read
 
 env: 
   AZURE_RG_NAME: rg-${{ vars.PROJECT_NAME }}-${{ vars.AZURE_RESOURCE_IDENTIFIER }}
-  
+  # When called by the CI workflow, github.run_id is the caller run id: artifacts are found in it
+  ARTIFACTS_RUN_ID: ${{ inputs.run_id || github.run_id }}
+
 jobs:
-  build_backend_artifact:
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7
-
-    - name: Setup .NET SDK 10.0.x
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: '10.0.x'
-
-    - name: Publish the app
-      run: dotnet publish -c Release --property:PublishDir=publish # Publish the app to the API project publish folder
-      working-directory: ./backend # Specify where to find the solution file in repository
-
-    - name: Upload the backend artifact
-      uses: actions/upload-artifact@v7
-      with:
-        name: backend-artifact
-        path: ./backend/ParkNDeploy.Api/publish
-        retention-days: 5 # Default is 90 days, way too long for our use case
-
-  build_frontend_artifact:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write # Required to push the package.json version update on the repository
-
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7
-      with:
-        fetch-depth: 0 # Fetch the whole history to find the branch the tag belongs to
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '24'
-
-    - name: Set package version from tag
-      run: npm version "${{ github.ref_name }}" --no-git-tag-version --allow-same-version # Updates both package.json & package-lock.json
-      working-directory: ./frontend
-
-    - name: Build the app
-      run: npm ci && npm run build
-      working-directory: ./frontend
-
-    - name: Upload the frontend artifact
-      uses: actions/upload-artifact@v7
-      with:
-        name: frontend-artifact
-        path: ./frontend/dist
-        retention-days: 5 # Default is 90 days, way too long for our use case
-
-    # A tag triggered job runs on a detached HEAD: find back the branch the tag belongs to, and commit the version update on it
-    # Artifact has been built from the tagged commit, the branch is only used to keep the package version consistent in source code
-    - name: Commit and push package version
-      run: |
-        BRANCH=$(git branch -r --contains "$GITHUB_SHA" | grep -v '\->' | sed 's|^ *origin/||' | head -n 1)
-        echo "Tag ${{ github.ref_name }} belongs to branch: $BRANCH"
-        git checkout -- . && git checkout "$BRANCH"
-        npm version "${{ github.ref_name }}" --no-git-tag-version --allow-same-version
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add package.json package-lock.json
-        git diff --cached --quiet && echo "Version already up to date" && exit 0
-        git commit -m "feat(version) : update package json version to ${{ github.ref_name }}"
-        git push origin HEAD
-      working-directory: ./frontend
-
   deploy_infrastructure:
     runs-on: ubuntu-latest
     environment: production # bind the job to the production environment
@@ -121,16 +64,20 @@ jobs:
 
   deploy_backend:
     runs-on: ubuntu-latest
-    needs: [build_backend_artifact, deploy_infrastructure]
+    needs: deploy_infrastructure
     environment: production
     permissions:
+      actions: read # Required to download artifacts from another workflow run
       id-token: write # Required to fetch an OIDC token for the Azure federated credential
 
     steps:
     - name: Download the backend artifact
       uses: actions/download-artifact@v8
       with:
-        name: backend-artifact
+        name: ${{ inputs.backend_artifact_id == '' && 'backend-artifact' || '' }} # Download by name unless an artifact id is given
+        artifact-ids: ${{ inputs.backend_artifact_id }}
+        run-id: ${{ env.ARTIFACTS_RUN_ID }}
+        github-token: ${{ github.token }} # Required as soon as run-id is specified
         path: ./backend-artifact
 
     - name: Login to Azure 
@@ -148,16 +95,20 @@ jobs:
 
   deploy_frontend:
     runs-on: ubuntu-latest
-    needs: [build_frontend_artifact, deploy_infrastructure]
+    needs: deploy_infrastructure
     environment: production
     permissions:
+      actions: read # Required to download artifacts from another workflow run
       id-token: write # Required to fetch an OIDC token for the Azure federated credential
 
     steps:
     - name: Download the frontend artifact
       uses: actions/download-artifact@v8
       with:
-        name: frontend-artifact
+        name: ${{ inputs.frontend_artifact_id == '' && 'frontend-artifact' || '' }} # Download by name unless an artifact id is given
+        artifact-ids: ${{ inputs.frontend_artifact_id }}
+        run-id: ${{ env.ARTIFACTS_RUN_ID }}
+        github-token: ${{ github.token }} # Required as soon as run-id is specified
         path: ./frontend-artifact
 
     - name: Login to Azure 
