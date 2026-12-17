@@ -2,6 +2,9 @@ name: Pull Requests Checks
 
 on: pull_request
 
+permissions:
+  contents: read # Checks only need to read the repository content
+
 jobs:
 # Two independent jobs run in parallel to save time
   check_backend:
