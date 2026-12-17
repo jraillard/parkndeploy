@@ -38,15 +38,23 @@ jobs:
 
   build_frontend_artifact:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required to push the package.json version update on the repository
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
+      with:
+        fetch-depth: 0 # Fetch the whole history to find the branch the tag belongs to
 
     - name: Setup Node.js
       uses: actions/setup-node@v7
       with:
         node-version: '24'
+
+    - name: Set package version from tag
+      run: npm version "${{ github.ref_name }}" --no-git-tag-version --allow-same-version # Updates both package.json & package-lock.json
+      working-directory: ./frontend
 
     - name: Build the app
       run: npm ci && npm run build
@@ -58,6 +66,22 @@ jobs:
         name: frontend-artifact
         path: ./frontend/dist
         retention-days: 5 # Default is 90 days, way too long for our use case
+
+    # A tag triggered job runs on a detached HEAD: find back the branch the tag belongs to, and commit the version update on it
+    # Artifact has been built from the tagged commit, the branch is only used to keep the package version consistent in source code
+    - name: Commit and push package version
+      run: |
+        BRANCH=$(git branch -r --contains "$GITHUB_SHA" | grep -v '\->' | sed 's|^ *origin/||' | head -n 1)
+        echo "Tag ${{ github.ref_name }} belongs to branch: $BRANCH"
+        git checkout -- . && git checkout "$BRANCH"
+        npm version "${{ github.ref_name }}" --no-git-tag-version --allow-same-version
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add package.json package-lock.json
+        git diff --cached --quiet && echo "Version already up to date" && exit 0
+        git commit -m "feat(version) : update package json version to ${{ github.ref_name }}"
+        git push origin HEAD
+      working-directory: ./frontend
 
   deploy_infrastructure:
     runs-on: ubuntu-latest
